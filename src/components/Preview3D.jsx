@@ -2,7 +2,7 @@ import { useMemo, useEffect } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { OrbitControls, Html } from '@react-three/drei'
 import useStore from '../store'
-import { generateTubularHandle } from '../utils/tubularHandleGenerator'
+import { generateKeyHandle } from '../utils/keyHandleGenerator'
 import { sampleBezierSpline } from '../utils/bezierPath'
 
 function HandleScene() {
@@ -10,13 +10,13 @@ function HandleScene() {
   const curvePoints = useStore(s => s.curvePoints)
 
   const smoothLevel = useStore(s => s.smoothLevel)
-  const handleMode = useStore(s => s.handleMode)
   const handleHeightM = useStore(s => s.handleHeightM)
   const handleWidthScale = useStore(s => s.handleWidthScale)
-  const padWidthScale = useStore(s => s.padWidthScale)
-  const cupTopDiameterMm = useStore(s => s.cupTopDiameterMm)
-  const cupBottomDiameterMm = useStore(s => s.cupBottomDiameterMm)
-  const filledWeightG = useStore(s => s.filledWeightG)
+  const keyBowWidthMm = useStore(s => s.keyBowWidthMm)
+  const keyBowThicknessMm = useStore(s => s.keyBowThicknessMm)
+  const keyTorqueNm = useStore(s => s.keyTorqueNm)
+  const slotClearanceMm = useStore(s => s.slotClearanceMm)
+  const gripLengthScale = useStore(s => s.gripLengthScale)
   const targetSafetyFactor = useStore(s => s.targetSafetyFactor)
 
   const inputStroke = useMemo(() => {
@@ -27,33 +27,33 @@ function HandleScene() {
   const result = useMemo(() => {
     if (!inputStroke || inputStroke.length < 2) return null
     try {
-      return generateTubularHandle(inputStroke, {
+      return generateKeyHandle(inputStroke, {
         imageWidthPx: image?.width || 1000,
         imageHeightPx: image?.height || 1000,
-        handleMode,
         handleHeightM,
         handleWidthScale,
-        padWidthScale,
-        cupTopDiameterMm,
-        cupBottomDiameterMm,
-        filledWeightG,
+        keyBowWidthMm,
+        keyBowThicknessMm,
+        keyTorqueNm,
+        slotClearanceMm,
+        gripLengthScale,
         targetSafetyFactor,
         smoothLevel,
       })
     } catch (e) {
-      console.warn('Handle generation failed:', e.message)
+      console.warn('Key handle generation failed:', e.message)
       return null
     }
   }, [
     inputStroke,
     image,
-    handleMode,
     handleHeightM,
     handleWidthScale,
-    padWidthScale,
-    cupTopDiameterMm,
-    cupBottomDiameterMm,
-    filledWeightG,
+    keyBowWidthMm,
+    keyBowThicknessMm,
+    keyTorqueNm,
+    slotClearanceMm,
+    gripLengthScale,
     targetSafetyFactor,
     smoothLevel,
   ])
@@ -81,9 +81,9 @@ function HandleScene() {
     return (
       <Html center>
         <div style={{ color: '#aaa', fontSize: 14, textAlign: 'center', userSelect: 'none' }}>
-          Draw a handle curve on the photo
+          Draw a handle curve on the key photo
           <br />
-          to generate a 3D handle
+          to generate a 3D key turner
         </div>
       </Html>
     )

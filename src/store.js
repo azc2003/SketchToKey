@@ -1,4 +1,4 @@
-﻿import { create } from 'zustand'
+import { create } from 'zustand'
 
 const useStore = create((set) => ({
   // Image
@@ -33,22 +33,26 @@ const useStore = create((set) => ({
   smoothLevel: 3,
   setSmoothLevel: (v) => set({ smoothLevel: v }),
 
-  // Physical parameters
-  handleMode: 'tubular',
-  setHandleMode: (v) => set({ handleMode: v }),
-  handleHeightM: 0.12,
+  // Handle dimensions
+  handleHeightM: 0.08,
   setHandleHeightM: (v) => set({ handleHeightM: v }),
   handleWidthScale: 1.0,
   setHandleWidthScale: (v) => set({ handleWidthScale: v }),
-  padWidthScale: 1.0,
-  setPadWidthScale: (v) => set({ padWidthScale: v }),
-  cupTopDiameterMm: 50,
-  setCupTopDiameterMm: (v) => set({ cupTopDiameterMm: v }),
-  cupBottomDiameterMm: 50,
-  setCupBottomDiameterMm: (v) => set({ cupBottomDiameterMm: v }),
-  filledWeightG: 450,
-  setFilledWeightG: (v) => set({ filledWeightG: v }),
-  targetSafetyFactor: 5.0,
+
+  // Key-specific parameters
+  keyBowWidthMm: 22,
+  setKeyBowWidthMm: (v) => set({ keyBowWidthMm: v }),
+  keyBowThicknessMm: 2.5,
+  setKeyBowThicknessMm: (v) => set({ keyBowThicknessMm: v }),
+  keyTorqueNm: 1.5,
+  setKeyTorqueNm: (v) => set({ keyTorqueNm: v }),
+  slotClearanceMm: 0.3,
+  setSlotClearanceMm: (v) => set({ slotClearanceMm: v }),
+  gripLengthScale: 1.0,
+  setGripLengthScale: (v) => set({ gripLengthScale: v }),
+
+  // Safety
+  targetSafetyFactor: 3.0,
   setTargetSafetyFactor: (v) => set({ targetSafetyFactor: v }),
 
   // STL export options
@@ -57,4 +61,3 @@ const useStore = create((set) => ({
 }))
 
 export default useStore
-

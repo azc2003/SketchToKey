@@ -9,8 +9,8 @@ export default function App() {
   return (
     <div className="app">
       <div className="header">
-        <h1>Sketch to Handle</h1>
-        <span>Draw a handle on your cup photo</span>
+        <h1>Sketch to Key</h1>
+        <span>Draw a handle on your key photo</span>
       </div>
       <div className="main-layout">
         <Toolbar />

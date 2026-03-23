@@ -326,10 +326,10 @@ export default function PhotoCanvas() {
           onDragOver={e => e.preventDefault()}
           onDrop={handleDrop}
         >
-          <span style={{ fontSize: 40 }}>IMG</span>
-          <span>Drop a photo here or click to upload</span>
+          <span style={{ fontSize: 40 }}>🔑</span>
+          <span>Drop a key photo here or click to upload</span>
           <span style={{ fontSize: 12, color: '#999' }}>
-            Take a photo of your cup, bottle, or box
+            Take a photo of your key to design a turner handle
           </span>
         </div>
       )}

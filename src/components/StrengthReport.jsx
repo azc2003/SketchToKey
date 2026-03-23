@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import useStore from '../store'
-import { generateTubularHandle } from '../utils/tubularHandleGenerator'
+import { generateKeyHandle } from '../utils/keyHandleGenerator'
 import { sampleBezierSpline } from '../utils/bezierPath'
 
 export default function StrengthReport() {
@@ -8,13 +8,13 @@ export default function StrengthReport() {
   const curvePoints = useStore(s => s.curvePoints)
 
   const smoothLevel = useStore(s => s.smoothLevel)
-  const handleMode = useStore(s => s.handleMode)
   const handleHeightM = useStore(s => s.handleHeightM)
   const handleWidthScale = useStore(s => s.handleWidthScale)
-  const padWidthScale = useStore(s => s.padWidthScale)
-  const cupTopDiameterMm = useStore(s => s.cupTopDiameterMm)
-  const cupBottomDiameterMm = useStore(s => s.cupBottomDiameterMm)
-  const filledWeightG = useStore(s => s.filledWeightG)
+  const keyBowWidthMm = useStore(s => s.keyBowWidthMm)
+  const keyBowThicknessMm = useStore(s => s.keyBowThicknessMm)
+  const keyTorqueNm = useStore(s => s.keyTorqueNm)
+  const slotClearanceMm = useStore(s => s.slotClearanceMm)
+  const gripLengthScale = useStore(s => s.gripLengthScale)
   const targetSafetyFactor = useStore(s => s.targetSafetyFactor)
 
   const inputStroke = useMemo(() => {
@@ -25,16 +25,16 @@ export default function StrengthReport() {
   const report = useMemo(() => {
     if (!inputStroke || inputStroke.length < 2) return null
     try {
-      const result = generateTubularHandle(inputStroke, {
+      const result = generateKeyHandle(inputStroke, {
         imageWidthPx: image?.width || 1000,
         imageHeightPx: image?.height || 1000,
-        handleMode,
         handleHeightM,
         handleWidthScale,
-        padWidthScale,
-        cupTopDiameterMm,
-        cupBottomDiameterMm,
-        filledWeightG,
+        keyBowWidthMm,
+        keyBowThicknessMm,
+        keyTorqueNm,
+        slotClearanceMm,
+        gripLengthScale,
         targetSafetyFactor,
         smoothLevel,
       })
@@ -45,13 +45,13 @@ export default function StrengthReport() {
   }, [
     inputStroke,
     image,
-    handleMode,
     handleHeightM,
     handleWidthScale,
-    padWidthScale,
-    cupTopDiameterMm,
-    cupBottomDiameterMm,
-    filledWeightG,
+    keyBowWidthMm,
+    keyBowThicknessMm,
+    keyTorqueNm,
+    slotClearanceMm,
+    gripLengthScale,
     targetSafetyFactor,
     smoothLevel,
   ])
@@ -78,72 +78,58 @@ export default function StrengthReport() {
   }
 
   const pass = report.pass
-  const isFoldable = report.handleMode === 'foldable'
 
   return (
     <div className="strength-report">
       <div className={`strength-banner ${pass ? 'pass' : 'fail'}`}>
-        {pass ? 'PASS' : 'FAIL'} - Min SF: {report.minimumSafetyFactor}x (target: {report.targetSafetyFactor}x)
+        {pass ? 'PASS' : 'FAIL'} — Min SF: {report.minimumSafetyFactor}x (target: {report.targetSafetyFactor}x)
       </div>
 
       <h4>Safety Factors</h4>
       <table className="strength-table">
         <tbody>
           <Row
-            label="Structural"
+            label="Structural (bending)"
             value={`${report.structuralSafetyFactor}x`}
             warn={report.structuralSafetyFactor < report.targetSafetyFactor}
           />
           <Row
-            label="Adhesive"
-            value={`${report.adhesiveSafetyFactor}x`}
-            warn={report.adhesiveSafetyFactor < report.targetSafetyFactor}
+            label="Slot wall (shear)"
+            value={`${report.slotShearSafetyFactor}x`}
+            warn={report.slotShearSafetyFactor < report.targetSafetyFactor}
           />
           <Row label="Minimum" value={`${report.minimumSafetyFactor}x`} warn={!pass} />
         </tbody>
       </table>
 
-      <h4>{isFoldable ? 'Handle Body' : 'Handle Tube'}</h4>
+      <h4>Lever Body</h4>
       <table className="strength-table">
         <tbody>
-          <Row label="Grip diameter" value={`${report.tubeGripDiameterMm} mm`} />
-          <Row label="Root diameter" value={`${report.tubeRootDiameterMm} mm`} />
+          <Row label="Body width" value={`${report.bodyWidthMm} mm`} />
+          <Row label="Body depth" value={`${report.bodyDepthMm} mm`} />
           <Row label="Path length" value={`${report.handlePathLengthMm} mm`} />
           <Row label="Lever arm" value={`${report.leverArmMm} mm`} />
           <Row label="Endpoint span" value={`${report.endpointSpanMm} mm`} />
         </tbody>
       </table>
 
-      {isFoldable && (
-        <>
-          <h4>Foldable Build</h4>
-          <table className="strength-table">
-            <tbody>
-              <Row label="Panel thickness" value={`${report.foldPanelThicknessMm} mm`} />
-              <Row label="Hinge thickness" value={`${report.foldHingeThicknessMm} mm`} />
-              <Row label="Folded width" value={`${report.foldBodyWidthMm} mm`} />
-              <Row label="Folded height" value={`${report.foldBodyHeightMm} mm`} />
-              <Row label="Hinge band" value={`${report.foldHingeBandMm} mm`} />
-            </tbody>
-          </table>
-        </>
-      )}
-
-      <h4>Adhesive Pads</h4>
+      <h4>Key Slot</h4>
       <table className="strength-table">
         <tbody>
-          <Row label="Pad diameter" value={`${report.padDiameterMm} mm`} />
-          <Row label="Pad thickness" value={`${report.padThicknessMm} mm`} />
-          <Row label="Area (each)" value={`${report.padAreaEachMm2} mm2`} />
-          <Row label="Area (total)" value={`${report.padAreaTotalMm2} mm2`} />
-          <Row
-            label="Cup dia @ pads"
-            value={`${report.localPadFitDiametersMm[0]} / ${report.localPadFitDiametersMm[1]} mm`}
-          />
-          <Row
-            label="Curvature radii"
-            value={`${report.padCurvatureRadiiMm[0]} / ${report.padCurvatureRadiiMm[1]} mm`}
-          />
+          <Row label="Slot width" value={`${report.slotWidthMm} mm`} />
+          <Row label="Slot depth" value={`${report.slotDepthMm} mm`} />
+          <Row label="Slot length" value={`${report.slotLengthMm} mm`} />
+          <Row label="Wall thickness" value={`${report.wallThicknessMm} mm`} />
+        </tbody>
+      </table>
+
+      <h4>Loading</h4>
+      <table className="strength-table">
+        <tbody>
+          <Row label="Applied torque" value={`${report.appliedTorqueNm} Nm`} />
+          <Row label="Grip force" value={`${report.gripForceN} N`} />
+          <Row label="Bending stress" value={`${report.bendingStressMPa} MPa`} />
+          <Row label="Shear stress" value={`${report.shearStressMPa} MPa`} />
         </tbody>
       </table>
 
